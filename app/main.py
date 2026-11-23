@@ -3226,6 +3226,11 @@ async def create_profile(
     elif data.get("era") and data.get("match_era_preference"):
         data.pop("era")
 
+    # Set defaults for NOT NULL columns that frontend may not send
+    data.setdefault("sex", "prefer_not_to_say")
+    data.setdefault("orientation", "straight")
+    data.setdefault("verification_status", "unverified")
+
     profile = DatingProfile(
         user_id=current_user.id,
         **data,
