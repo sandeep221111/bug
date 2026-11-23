@@ -3217,6 +3217,10 @@ async def create_profile(
         data["sex"] = data.pop("gender")
     elif data.get("gender") and data.get("sex"):
         data.pop("gender")
+    if data.get("sexual_orientation") and not data.get("orientation"):
+        data["orientation"] = data.pop("sexual_orientation")
+    elif data.get("sexual_orientation") and data.get("orientation"):
+        data.pop("sexual_orientation")
     if data.get("era") and not data.get("match_era_preference"):
         data["match_era_preference"] = data.pop("era")
     elif data.get("era") and data.get("match_era_preference"):
@@ -3262,6 +3266,10 @@ async def update_profile(
         update_data["sex"] = update_data.pop("gender")
     elif update_data.get("gender") and update_data.get("sex"):
         update_data.pop("gender")
+    if update_data.get("sexual_orientation") and not update_data.get("orientation"):
+        update_data["orientation"] = update_data.pop("sexual_orientation")
+    elif update_data.get("sexual_orientation") and update_data.get("orientation"):
+        update_data.pop("sexual_orientation")
     if update_data.get("era") and not update_data.get("match_era_preference"):
         update_data["match_era_preference"] = update_data.pop("era")
     elif update_data.get("era") and update_data.get("match_era_preference"):

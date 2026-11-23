@@ -151,10 +151,11 @@ class ChatSummary(BaseModel):
 #  DatingProfileInput – what the UI sends when creating/updating
 # -----------------------------------------------------------------
 class DatingProfileInput(BaseModel):
-    date_of_birth: str | None = Field(default=None, description="ISO date string, e.g. 1995-03-15")
-    sex: str | None = Field(default=None, pattern="^(?i)(male|female|nonbinary|other|prefer_not_to_say)$")
+    date_of_birth: str | None = Field(default=None, description="Date string")
+    sex: str | None = Field(default=None, description="User gender")
     gender: str | None = Field(default=None, description="Alias for sex (UI sends gender)")
-    orientation: str | None = Field(default="straight", pattern="^(?i)(straight|gay|bisexual)$")
+    orientation: str | None = Field(default="straight", description="Sexual orientation")
+    sexual_orientation: str | None = Field(default=None, description="Alias for orientation")
     full_name: str | None = Field(default=None, max_length=80)
     bio: str | None = Field(default=None, max_length=500)
     education: str | None = Field(default=None, max_length=120)
@@ -168,13 +169,13 @@ class DatingProfileInput(BaseModel):
     offspring: str | None = Field(default=None, max_length=80)
     pets: str | None = Field(default=None, max_length=80)
     height: float | None = Field(default=None, ge=48, le=96)
-    body_type: str | None = Field(default=None, pattern="^(?i)(thin|skinny|average|fit|jacked|curvy|a little extra|full figured|overweight)$")
+    body_type: str | None = Field(default=None, max_length=50)
     city: str | None = Field(default=None, max_length=100)
     state: str | None = Field(default=None, max_length=100)
     country: str | None = Field(default=None, max_length=100)
-    match_era_preference: str | None = Field(default=None, pattern="^(?i)(genz|zillenial|millennial)$")
-    era: str | None = Field(default=None, description="Alias for match_era_preference (UI sends era)")
-    target_gender_preference: str | None = Field(default=None, pattern="^(?i)(male|female|nonbinary|other|prefer_not_to_say)$")
+    match_era_preference: str | None = Field(default=None, description="Preferred match era")
+    era: str | None = Field(default=None, description="Alias for match_era_preference")
+    target_gender_preference: str | None = Field(default=None, description="Preferred gender to discover")
     behavioral_personalization_enabled: bool | None = Field(default=None)
 
     class Config:
