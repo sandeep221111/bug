@@ -152,8 +152,9 @@ class ChatSummary(BaseModel):
 # -----------------------------------------------------------------
 class DatingProfileInput(BaseModel):
     date_of_birth: str | None = Field(default=None, description="ISO date string, e.g. 1995-03-15")
-    sex: str = Field(..., pattern="^(male|female|nonbinary|other|prefer_not_to_say)$")
-    orientation: str = Field(..., pattern="^(straight|gay|bisexual)$")
+    sex: str | None = Field(default=None, pattern="^(male|female|nonbinary|other|prefer_not_to_say)$")
+    gender: str | None = Field(default=None, description="Alias for sex (UI sends gender)")
+    orientation: str | None = Field(default="straight", pattern="^(straight|gay|bisexual)$")
     full_name: str | None = Field(default=None, max_length=80)
     bio: str | None = Field(default=None, max_length=500)
     education: str | None = Field(default=None, max_length=120)
@@ -172,6 +173,7 @@ class DatingProfileInput(BaseModel):
     state: str | None = Field(default=None, max_length=100)
     country: str | None = Field(default=None, max_length=100)
     match_era_preference: str | None = Field(default=None, pattern="^(genz|zillenial|millennial)$")
+    era: str | None = Field(default=None, description="Alias for match_era_preference (UI sends era)")
     target_gender_preference: str | None = Field(default=None, pattern="^(male|female|nonbinary|other|prefer_not_to_say)$")
     behavioral_personalization_enabled: bool | None = Field(default=None)
 

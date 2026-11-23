@@ -3211,9 +3211,20 @@ async def create_profile(
             detail="Dating profile already exists",
         )
 
+    # Map frontend field names to DB column names
+    data = profile_data.model_dump(exclude_unset=True)
+    if data.get("gender") and not data.get("sex"):
+        data["sex"] = data.pop("gender")
+    elif data.get("gender") and data.get("sex"):
+        data.pop("gender")
+    if data.get("era") and not data.get("match_era_preference"):
+        data["match_era_preference"] = data.pop("era")
+    elif data.get("era") and data.get("match_era_preference"):
+        data.pop("era")
+
     profile = DatingProfile(
         user_id=current_user.id,
-        **profile_data.model_dump(exclude_unset=True),
+        **data,
     )
 
     try:
@@ -3245,6 +3256,16 @@ async def update_profile(
         )
 
     update_data = profile_data.model_dump(exclude_unset=True)
+
+    # Map frontend field names to DB column names
+    if update_data.get("gender") and not update_data.get("sex"):
+        update_data["sex"] = update_data.pop("gender")
+    elif update_data.get("gender") and update_data.get("sex"):
+        update_data.pop("gender")
+    if update_data.get("era") and not update_data.get("match_era_preference"):
+        update_data["match_era_preference"] = update_data.pop("era")
+    elif update_data.get("era") and update_data.get("match_era_preference"):
+        update_data.pop("era")
 
     for key, value in update_data.items():
         if hasattr(profile, key):
