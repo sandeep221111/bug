@@ -3196,7 +3196,7 @@ async def get_my_profile(
 
 @app.post("/api/v1/profile", response_model=schemas.DatingProfileSchema)
 async def create_profile(
-    profile_data: schemas.DatingProfileInput,
+    profile_data: dict,
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -3211,20 +3211,26 @@ async def create_profile(
             detail="Dating profile already exists",
         )
 
+    # Get valid column names for DatingProfile model
+    valid_columns = {
+        c.name for c in DatingProfile.__table__.columns
+    }
+
     # Map frontend field names to DB column names
-    data = profile_data.model_dump(exclude_unset=True)
-    if data.get("gender") and not data.get("sex"):
-        data["sex"] = data.pop("gender")
-    elif data.get("gender") and data.get("sex"):
-        data.pop("gender")
-    if data.get("sexual_orientation") and not data.get("orientation"):
-        data["orientation"] = data.pop("sexual_orientation")
-    elif data.get("sexual_orientation") and data.get("orientation"):
-        data.pop("sexual_orientation")
-    if data.get("era") and not data.get("match_era_preference"):
-        data["match_era_preference"] = data.pop("era")
-    elif data.get("era") and data.get("match_era_preference"):
-        data.pop("era")
+    data = {}
+    for key, value in (profile_data or {}).items():
+        if key == "gender":
+            key = "sex"
+        elif key == "sexual_orientation":
+            key = "orientation"
+        elif key == "era":
+            key = "match_era_preference"
+        elif key == "profession":
+            key = "job"
+        elif key == "relationship_intentions":
+            key = "target_gender_preference"
+        if key in valid_columns:
+            data[key] = value
 
     # Set defaults for NOT NULL columns that frontend may not send
     data.setdefault("sex", "prefer_not_to_say")
@@ -3249,7 +3255,7 @@ async def create_profile(
 
 @app.put("/api/v1/profile/me", response_model=schemas.DatingProfileSchema)
 async def update_profile(
-    profile_data: schemas.DatingProfileInput,
+    profile_data: dict,
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -3264,21 +3270,24 @@ async def update_profile(
             detail="Dating profile not found",
         )
 
-    update_data = profile_data.model_dump(exclude_unset=True)
+    valid_columns = {
+        c.name for c in DatingProfile.__table__.columns
+    }
 
-    # Map frontend field names to DB column names
-    if update_data.get("gender") and not update_data.get("sex"):
-        update_data["sex"] = update_data.pop("gender")
-    elif update_data.get("gender") and update_data.get("sex"):
-        update_data.pop("gender")
-    if update_data.get("sexual_orientation") and not update_data.get("orientation"):
-        update_data["orientation"] = update_data.pop("sexual_orientation")
-    elif update_data.get("sexual_orientation") and update_data.get("orientation"):
-        update_data.pop("sexual_orientation")
-    if update_data.get("era") and not update_data.get("match_era_preference"):
-        update_data["match_era_preference"] = update_data.pop("era")
-    elif update_data.get("era") and update_data.get("match_era_preference"):
-        update_data.pop("era")
+    update_data = {}
+    for key, value in (profile_data or {}).items():
+        if key == "gender":
+            key = "sex"
+        elif key == "sexual_orientation":
+            key = "orientation"
+        elif key == "era":
+            key = "match_era_preference"
+        elif key == "profession":
+            key = "job"
+        elif key == "relationship_intentions":
+            key = "target_gender_preference"
+        if key in valid_columns:
+            update_data[key] = value
 
     for key, value in update_data.items():
         if hasattr(profile, key):
@@ -3296,7 +3305,7 @@ async def update_profile(
 
 @app.patch("/api/v1/profile/me", response_model=schemas.DatingProfileSchema)
 async def update_my_profile(
-    profile_data: schemas.DatingProfileInput,
+    profile_data: dict,
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -3311,7 +3320,24 @@ async def update_my_profile(
             detail="Dating profile not found",
         )
 
-    update_data = profile_data.model_dump(exclude_unset=True)
+    valid_columns = {
+        c.name for c in DatingProfile.__table__.columns
+    }
+
+    update_data = {}
+    for key, value in (profile_data or {}).items():
+        if key == "gender":
+            key = "sex"
+        elif key == "sexual_orientation":
+            key = "orientation"
+        elif key == "era":
+            key = "match_era_preference"
+        elif key == "profession":
+            key = "job"
+        elif key == "relationship_intentions":
+            key = "target_gender_preference"
+        if key in valid_columns:
+            update_data[key] = value
 
     for key, value in update_data.items():
         if hasattr(profile, key):
